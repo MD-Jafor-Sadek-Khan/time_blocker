@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_time_block_tree" model="ir.ui.view">
+        <field name="name">time.block.tree</field>
+        <field name="model">time.block</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="start_datetime"/>
+                <field name="end_datetime"/>
+                <field name="planned_duration"/>
+                <field name="actual_duration"/>
+                <field name="state"/>
+                <field name="category_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_time_block_form" model="ir.ui.view">
+        <field name="name">time.block.form</field>
+        <field name="model">time.block</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="category_id"/>
+                        <field name="state"/>
+                    </group>
+                    <group>
+                        <field name="start_datetime"/>
+                        <field name="end_datetime"/>
+                        <field name="planned_duration" readonly="1"/>
+                        <field name="actual_duration"/>
+                    </group>
+                    <group>
+                        <field name="link"/>
+                    </group>
+                    <notebook>
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+                        <page string="Pomodoro">
+                            <field name="pomodoro_ids">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="start_time"/>
+                                    <field name="end_time"/>
+                                    <field name="duration"/>
+                                    <field name="is_break"/>
+                                </tree>
+                            </field>
+                            <!-- JS widget target -->
+                            <div class="o_pomodoro_panel" data-id="context_active_id"/>
+                        </page>
+                    </notebook>
+                    <footer>
+                        <button string="Mark Done" type="object" name="action_mark_done" class="btn-success"/>
+                        <button string="Discard" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- calendar view -->
+    <record id="view_time_block_calendar" model="ir.ui.view">
+        <field name="name">time.block.calendar</field>
+        <field name="model">time.block</field>
+        <field name="arch" type="xml">
+            <calendar string="Time Blocks" date_start="start_datetime" date_stop="end_datetime" color="category_id"/>
+        </field>
+    </record>
+
+    <!-- kanban -->
+    <!-- Kanban: Use float_time for cleaner display -->
+    <record id="view_time_block_kanban" model="ir.ui.view">
+        <field name="name">time.block.kanban</field>
+        <field name="model">time.block</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <strong>
+                                <field name="name"/>
+                            </strong>
+                            <div>
+                                <field name="start_datetime" widget="datetime"/>
+                             – 
+                                <field name="end_datetime" widget="datetime"/>
+                            </div>
+                            <div>Planned: <field name="planned_duration" widget="float_time"/>
+                            </div>
+                            <div t-if="actual_duration > 0">Actual: <field name="actual_duration" widget="float_time"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- action & menu -->
+    <record id="action_time_block" model="ir.actions.act_window">
+        <field name="name">Time Blocks</field>
+        <field name="res_model">time.block</field>
+        <field name="view_mode">kanban,calendar,tree,form,graph</field>
+        <field name="help">Manage your time-blocked tasks and run Pomodoro sessions.</field>
+    </record>
+
+    <menuitem id="menu_time_block_root" name="Time Blocker"/>
+    <menuitem id="menu_time_block_app" name="Time Blocks" parent="menu_time_block_root" action="action_time_block"/>
+
+    <!-- graph view comparing planned vs actual -->
+    <record id="view_time_block_graph" model="ir.ui.view">
+        <field name="name">time.block.graph</field>
+        <field name="model">time.block</field>
+        <field name="arch" type="xml">
+            <graph string="Planned vs Actual" type="bar">
+                <field name="category_id" type="row"/>
+                <field name="planned_duration" type="measure"/>
+                <field name="actual_duration" type="measure"/>
+            </graph>
+        </field>
+    </record>
+</odoo>

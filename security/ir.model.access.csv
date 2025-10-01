@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_time_block_user,access_time_block_user,model_time_block,base.group_user,1,1,1,1
+access_time_block_category,access_time_block_category,model_time_block_category,base.group_user,1,1,1,1
+access_pomodoro_user,access_pomodoro_user,model_pomodoro_session,base.group_user,1,1,1,1
